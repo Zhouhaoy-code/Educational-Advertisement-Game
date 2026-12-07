@@ -1,45 +1,63 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ef">
-  <title>Adwise Arcade — The Persuasion Park</title>
-  <script type="module" crossorigin src="./assets/index-D80X3MQ_.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bg0EgSPx.css">
+  <meta name="theme-color" content="#0a1220">
+  <title>极限选边 · Crowd Calculus</title>
+  <script type="module" crossorigin src="./assets/index-D10yQYHB.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D8feCeWV.css">
 </head>
 <body>
-  <header class="site-head">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> ADWISE <span>ARCADE</span></div>
-    <button class="help" id="help" type="button"><span aria-hidden="true">?</span> How to play</button>
+  <header class="shell masthead">
+    <div class="brand"><span aria-hidden="true">Σ</span> CROWD CALCULUS</div>
+    <button id="rules" class="quiet" type="button">玩法说明</button>
   </header>
-  <main>
+  <main class="shell">
     <div class="intro">
-      <div><p class="eyebrow">MEDIA LITERACY GAME</p><h1>The Persuasion Park<span>.</span></h1>
-      <p class="subtitle">Explore the park and uncover the tricks behind three ads.</p></div>
-      <div class="score" aria-live="polite"><div class="score-icon" aria-hidden="true">✦</div><div><b id="count">0 / 3</b><small>ADS DECODED</small></div></div>
+      <div><p class="eyebrow">MATH SURVIVAL / 3D</p><h1>极限选边<span>。</span></h1><p class="subtitle">两秒内选一道门，让更多队员活下来。</p></div>
+      <div class="difficulty"><i></i> 地狱难度 <span>2.00 秒 / 关</span></div>
     </div>
-    <section class="world" id="world" aria-label="Interactive 3D park">
-      <div id="scene"></div>
-      <div class="world-label"><i></i> <span id="world-status">PARK OPEN</span></div>
-      <div class="hint"><span aria-hidden="true">›</span> Click a billboard to inspect it</div>
-      <div class="movement"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span><kbd>E</kbd><span>Inspect nearby</span></div>
-    </section>
-    <section class="stations" aria-label="Billboards">
-      <button type="button" class="station peach" data-board="0"><span class="station-icon">☀</span><span><small>BILLBOARD 01</small><strong>Fizz Pop</strong></span><span class="station-arrow">›</span></button>
-      <button type="button" class="station blue" data-board="1"><span class="station-icon">ϟ</span><span><small>BILLBOARD 02</small><strong>Cloud Kicks</strong></span><span class="station-arrow">›</span></button>
-      <button type="button" class="station rose" data-board="2"><span class="station-icon">✿</span><span><small>BILLBOARD 03</small><strong>Glow Grove</strong></span><span class="station-arrow">›</span></button>
-    </section>
+    <div class="layout">
+      <section class="arena" aria-label="3D 闯关赛道">
+        <div id="scene" aria-hidden="true"></div>
+        <div class="arena-top"><span id="topic">心算</span><span id="gate-stage">GATE 01 / 12</span></div>
+        <div class="gates">
+          <button id="left" type="button" class="gate red" aria-keyshortcuts="ArrowLeft A"><span class="gate-label">A <span>左门</span></span><span class="formula" id="left-formula"></span></button>
+          <button id="right" type="button" class="gate blue" aria-keyshortcuts="ArrowRight D"><span class="gate-label">D <span>右门</span></span><span class="formula" id="right-formula"></span></button>
+        </div>
+        <div id="marker" aria-hidden="true">50</div>
+        <div id="toast" role="status" hidden></div>
+          <button id="start" class="primary" type="button">开始挑战 <span aria-hidden="true">→</span></button>
+        <div class="controls"><span><kbd>A</kbd> / <kbd>←</kbd> 左</span><span>点击门也可选边</span><span>右 <kbd>→</kbd> / <kbd>D</kbd></span></div>
+      </section>
+      <aside class="dashboard" aria-label="比赛面板">
+        <section class="hud">
+          <div class="label">剩余人数</div>
+          <div class="crowd"><strong id="population">50</strong><span>人</span></div>
+          <div id="change" class="muted" aria-live="polite">初始队伍</div>
+        </section>
+        <section class="hud">
+          <div class="hud-row"><span class="label">剩余时间</span><span class="time"><b id="timer">2.00</b> 秒</span></div>
+          <div class="track"><div id="time-bar"></div></div>
+        </section>
+        <section class="hud">
+          <div class="hud-row"><span class="label">最佳选边</span><strong id="correct">0 / 12</strong></div>
+          <div id="progress" aria-hidden="true"></div>
+          <p class="muted">活着通过 12 道门，并至少选对 9 次。</p>
+          <p id="record" class="muted record" hidden></p>
+        </section>
+      </aside>
+    </div>
   </main>
-  <dialog id="panel">
-    <div class="panel-body">
-      <button class="close" id="close" type="button" aria-label="Close dialog">×</button>
-      <p class="eyebrow" id="panel-label"></p>
-      <h2 id="panel-title"></h2>
-      <p id="panel-copy"></p>
-      <div id="answers"></div>
-      <p id="feedback" role="status"></p>
-      <button type="button" class="action" id="action">Back to the park</button>
+  <dialog id="dialog">
+    <div class="dialog-body">
+      <button id="close" class="quiet close" type="button" aria-label="关闭">×</button>
+      <p id="dialog-label" class="eyebrow"></p>
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-copy" class="muted"></p>
+      <ol id="review"></ol>
+      <button id="dialog-action" class="primary" type="button"></button>
     </div>
   </dialog>
 </body>

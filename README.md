@@ -1,20 +1,20 @@
-# Adwise Arcade
+# 极限选边 · Crowd Calculus
 
-The Persuasion Park is a browser-based 3D media literacy game. Explore three fictional advertisements and identify the persuasion tactic each one uses.
+两秒内选一道门，用心算、三角函数、导数和极限来保住你的 3D 队伍。通过 12 道门，至少选对 9 次且仍有队员存活即可通关。左右门顺序每局随机，结束后可逐题复盘。
 
-## Run locally
+点击红门或蓝门，也可按 A / D 或左右方向键。
 
-Use Node.js 22.12+ and npm.
+## 本地运行
+
+需要 Node.js 22.12+ 和 npm。
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the address Vite prints. Click a billboard or its card to inspect it. On a keyboard, use WASD or the arrow keys to move and E to inspect the nearest billboard.
+`npm run build` 将站点输出到 `dist/`。3D 场景需要 WebGL 2，算题与选边不依赖 WebGL。
 
-`npm run build` creates the static site in `dist/`. The game requires WebGL 2 for the 3D view. The billboard cards and quiz also work when the 3D view is unavailable.
+## GitHub Pages
 
-## Publish on GitHub Pages
-
-Run `npm run build:pages` to regenerate the static site in `docs/`, then commit and push the generated files to `main`. In the repository's **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/docs**, and save.
+运行 `npm run build:pages` 后提交并推送 `docs/` 的更新。在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，分支选 **main**，目录选 **/docs**。
