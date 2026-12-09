@@ -1,4 +1,4 @@
-import { remaining, stages } from './gates.js';
+import { difficulties, drawStages, remaining } from './gates.js';
 
 const get = id => document.getElementById(id);
 const gateButtons = [get('left'), get('right')];
@@ -11,23 +11,29 @@ const toast = get('toast');
 const marker = get('marker');
 const review = get('review');
 const formatter = new Intl.NumberFormat('zh-CN');
-const DURATION = 2000;
 const REQUIRED = 9;
 const labels = ['左门', '右门'];
 
-let mode = 'idle';
+let mode = 'title';
+let difficulty;
+let stages = [];
+let duration = 0;
+let frame = 0;
+let transition = 0;
 let stageIndex = 0;
 let population = 50;
 let score = 0;
 let deadline = 0;
 let history = [];
-let round = stages[0].gates;
+let round = [];
 let runner;
 let best = 0;
-try {
-  best = Number(localStorage.getItem('crowd-calculus-best')) || 0;
-} catch {
-  // The game also works with browser storage disabled.
+function loadRecord() {
+  try {
+    best = Number(localStorage.getItem('crowd-calculus-best-' + difficulty.id)) || 0;
+  } catch {
+    best = 0;
+  }
 }
 
 function showRecord() {
@@ -57,7 +63,7 @@ function showPopulation(lane = 0) {
 
 function clock(ms) {
   get('timer').textContent = (ms / 1000).toFixed(2);
-  get('time-bar').style.transform = 'scaleX(' + ms / DURATION + ')';
+  get('time-bar').style.transform = 'scaleX(' + ms / duration + ')';
 }
 
 function paintStage() {
@@ -66,7 +72,15 @@ function paintStage() {
   for (const [index, button] of gateButtons.entries()) {
     button.classList.remove('best', 'chosen', 'dim');
     button.disabled = mode !== 'choosing';
-    formulas[index].innerHTML = round[index].formula;
+    const gate = round[index];
+    formulas[index].innerHTML = gate.formula;
+    formulas[index].classList.toggle('compact', Boolean(gate.context) || gate.formula.length > 19 && !gate.formula.startsWith('<math>'));
+    if (gate.context) {
+      const context = document.createElement('span');
+      context.className = 'gate-context';
+      context.textContent = gate.context;
+      formulas[index].prepend(context);
+    }
   }
   toast.hidden = true;
   updateProgress();
@@ -78,7 +92,7 @@ function tick() {
   const left = Math.max(0, deadline - performance.now());
   clock(left);
   if (left <= 0) settle(null);
-  else requestAnimationFrame(tick);
+  else frame = requestAnimationFrame(tick);
 }
 
 function nextGate() {
@@ -86,9 +100,9 @@ function nextGate() {
   round = Math.random() < .5 ? gates : [gates[1], gates[0]];
   mode = 'choosing';
   paintStage();
-  deadline = performance.now() + DURATION;
-  clock(DURATION);
-  requestAnimationFrame(tick);
+  deadline = performance.now() + duration;
+  clock(duration);
+  frame = requestAnimationFrame(tick);
 }
 
 function settle(choice) {
@@ -122,7 +136,7 @@ function settle(choice) {
   toast.hidden = false;
   updateProgress();
   showPopulation(choice === null ? 0 : choice === 0 ? -1 : 1);
-  setTimeout(() => {
+  transition = setTimeout(() => {
     if (population === 0 || stageIndex === stages.length - 1) {
       finish();
     } else {
@@ -152,7 +166,7 @@ function finish() {
   if (score > best) {
     best = score;
     try {
-      localStorage.setItem('crowd-calculus-best', String(best));
+      localStorage.setItem('crowd-calculus-best-' + difficulty.id, String(best));
     } catch {
       // Keep the record in memory when persistent storage is unavailable.
     }
@@ -160,20 +174,50 @@ function finish() {
   showRecord();
   const title = won ? '挑战成功' : population === 0 ? '队伍全灭' : '挑战失败';
   const description = '选对 ' + score + ' / ' + stages.length + ' 道门，剩余 ' + formatter.format(population) + ' 人。';
-  review.replaceChildren(...history.map(entry => {
+  review.replaceChildren(...history.map((entry, index) => {
     const item = document.createElement('li');
     if (!entry.correct) item.className = 'miss';
     const choice = entry.choice === null ? '超时' : '选了' + labels[entry.choice];
-    item.textContent = choice + '，剩 ' + formatter.format(entry.population) + ' 人。最高可留 ' +
+    item.textContent = stages[index].topic + '。' + choice + '，剩 ' + formatter.format(entry.population) + ' 人。最高可留 ' +
       formatter.format(Math.max(...entry.results)) + ' 人（' + entry.bestSides + '）。' + entry.note;
     return item;
   }));
   review.hidden = false;
-  openDialog('RUN REPORT', title, description, '再挑战一次', start);
+  get('dialog-back').hidden = false;
+  openDialog(difficulty.label + ' · RUN REPORT', title, description, '再挑战一次', start);
+}
+
+function showTitle() {
+  cancelAnimationFrame(frame);
+  clearTimeout(transition);
+  dialog.close();
+  mode = 'title';
+  population = 50;
+  rules.disabled = false;
+  get('game').classList.add('title-mode');
+  get('title-screen').hidden = false;
+  get('run-interface').hidden = true;
+  get('back').hidden = true;
+  document.querySelector('.intro').hidden = true;
+  document.querySelector('.dashboard').hidden = true;
+  showPopulation();
+  get('title-heading').focus();
 }
 
 function start() {
   dialog.close();
+  get('game').classList.remove('title-mode');
+  get('title-screen').hidden = true;
+  get('run-interface').hidden = false;
+  get('back').hidden = false;
+  document.querySelector('.intro').hidden = false;
+  document.querySelector('.dashboard').hidden = false;
+  get('difficulty-name').textContent = difficulty.label + '模式';
+  get('difficulty-time').textContent = difficulty.seconds + ' 秒 / 关';
+  duration = difficulty.seconds * 1000;
+  stages = drawStages(difficulty);
+  loadRecord();
+  showRecord();
   population = 50;
   score = 0;
   stageIndex = 0;
@@ -181,14 +225,37 @@ function start() {
   get('change').textContent = '初始队伍';
   startButton.hidden = true;
   rules.disabled = true;
+  get('run-title').focus();
   nextGate();
 }
 
 startButton.onclick = start;
+get('back').onclick = showTitle;
+get('dialog-back').onclick = showTitle;
+for (const option of difficulties) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'mode-card mode-' + option.id;
+  card.dataset.mode = option.id;
+  const name = document.createElement('strong');
+  const time = document.createElement('time');
+  const description = document.createElement('small');
+  name.textContent = option.label;
+  time.dateTime = 'PT' + option.seconds + 'S';
+  time.textContent = option.seconds + ' 秒 / 关';
+  description.textContent = option.summary;
+  card.append(name, time, description);
+  card.onclick = () => {
+    difficulty = option;
+    start();
+  };
+  get('modes').append(card);
+}
 rules.onclick = () => {
   review.hidden = true;
-  openDialog('HOW TO PLAY', '两秒，选一道门',
-    '你有 50 名队员。点击红门或蓝门，也可以用 A / D 或左右方向键。过门时，算式会给当前人数加减或乘上倍率，结果向下取整。人数较多的一边得一分。超时只保留 65% 的队伍，人数归零即出局。过完 12 道门，并至少得 9 分即通关。人数过多时，画面只显示部分队员。',
+  get('dialog-back').hidden = true;
+  openDialog('HOW TO PLAY', '限时选一道门',
+    '你有 50 名队员。每局从所选难度的题库中抽 12 题，左右门随机交换。点击红门或蓝门，也可以用 A / D 或左右方向键。过门时，算式会给当前人数加减或乘上倍率，结果向下取整。人数较多的一边得一分。超时只保留 65% 的队伍，人数归零即出局。过完 12 道门，并至少得 9 分即通关。人数过多时，画面只显示部分队员。',
     '返回', () => dialog.close());
 };
 get('close').onclick = () => dialog.close();
@@ -202,8 +269,6 @@ window.addEventListener('keydown', event => {
   }
 });
 
-paintStage();
-showRecord();
 import('./runner.js').then(({ createRunner }) => {
   runner = createRunner(get('scene'));
   showPopulation();

@@ -513,3 +513,111 @@ dialog::backdrop {
   width:min(214px,74%);
   box-shadow:0 7px 30px #071329aa;
 }
+.header-actions {
+  display:flex;
+  gap:8px;
+}
+.title-mode .layout {
+  grid-template-columns:1fr;
+}
+.title-mode .arena {
+  min-height:clamp(510px,72vh,740px);
+  height:auto;
+  display:grid;
+  align-items:center;
+}
+.title-mode #scene {
+  left:32%;
+  width:68%;
+  opacity:.73;
+}
+#title-screen {
+  position:relative;
+  background:linear-gradient(90deg,#0c172a 10%,#0c172aea 34%,#0c172a46 68%,transparent);
+  padding:clamp(24px,5vw,70px);
+}
+.title-content {
+  max-width:510px;
+}
+#title-screen h2 {
+  margin:32px 0 10px;
+  font-size:15px;
+}
+#modes {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.mode-card {
+  --accent:#7deec3;
+  display:grid;
+  grid-template-columns:1fr auto;
+  text-align:left;
+  gap:5px 10px;
+  padding:12px;
+  border-radius:9px;
+  border:1px solid #395775;
+  border-left:3px solid var(--accent);
+  background:#142841ed;
+  transition:background .15s,border-color .15s;
+}
+.mode-card:hover {
+  border-color:var(--accent);
+  background:#203d5c;
+}
+.mode-card strong {
+  font-size:17px;
+}
+.mode-card time {
+  align-self:center;
+  color:var(--accent);
+  font-size:13px;
+  white-space:nowrap;
+}
+.mode-card small {
+  grid-column:1 / -1;
+  color:#b2c7de;
+  font-size:12px;
+}
+.mode-medium { --accent:#6edcff; }
+.mode-hard { --accent:#ffbc78; }
+.mode-hell { --accent:#ff7c9b; }
+.dialog-actions {
+  display:flex;
+  gap:8px;
+}
+.dialog-actions .quiet {
+  flex-shrink:0;
+}
+.formula {
+  white-space:normal;
+  min-width:0;
+  max-width:100%;
+}
+.formula.compact {
+  font-size:clamp(16px,2.5vw,29px);
+}
+.gate-context {
+  display:block;
+  font:650 clamp(11px,1.5vw,16px)/1.3 system-ui,sans-serif;
+  color:#e0ecfa;
+  margin-bottom:6px;
+}
+@media(max-width:640px) {
+  .title-mode .arena {
+    min-height:490px;
+    align-items:start;
+  }
+  .title-mode #scene {
+    left:0;
+    width:100%;
+    opacity:.48;
+  }
+  #title-screen {
+    padding:26px 16px;
+    background:linear-gradient(180deg,#0c172a 12%,#0c172ad9 56%,transparent);
+  }
+  .formula.compact {
+    font-size:clamp(14px,4.2vw,24px);
+  }
+}

@@ -5,22 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1220">
   <title>极限选边 · Crowd Calculus</title>
-  <script type="module" crossorigin src="./assets/index-D10yQYHB.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D8feCeWV.css">
+  <script type="module" crossorigin src="./assets/index-ua14K6ma.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-lkeqquo2.css">
 </head>
 <body>
   <header class="shell masthead">
     <div class="brand"><span aria-hidden="true">Σ</span> CROWD CALCULUS</div>
-    <button id="rules" class="quiet" type="button">玩法说明</button>
+    <div class="header-actions">
+      <button id="back" class="quiet" type="button" hidden>返回标题</button>
+      <button id="rules" class="quiet" type="button">玩法说明</button>
+    </div>
   </header>
-  <main class="shell">
-    <div class="intro">
-      <div><p class="eyebrow">MATH SURVIVAL / 3D</p><h1>极限选边<span>。</span></h1><p class="subtitle">两秒内选一道门，让更多队员活下来。</p></div>
-      <div class="difficulty"><i></i> 地狱难度 <span>2.00 秒 / 关</span></div>
+  <main id="game" class="shell title-mode">
+    <div class="intro" hidden>
+      <div><p class="eyebrow">MATH SURVIVAL / 3D</p><h1 id="run-title" tabindex="-1">极限选边<span>。</span></h1><p class="subtitle">选一道门，让更多队员活下来。</p></div>
+      <div class="difficulty"><i></i><span id="difficulty-name"></span><span id="difficulty-time"></span></div>
     </div>
     <div class="layout">
       <section class="arena" aria-label="3D 闯关赛道">
         <div id="scene" aria-hidden="true"></div>
+        <section id="title-screen" aria-labelledby="title-heading">
+          <div class="title-content">
+            <p class="eyebrow">MATH SURVIVAL / 3D</p>
+            <h1 id="title-heading" tabindex="-1">极限选边<span>。</span></h1>
+            <p class="subtitle">带上 50 名队员，选边闯过 12 道门。</p>
+            <h2 id="modes-label">选择难度</h2>
+            <div id="modes" aria-labelledby="modes-label" role="group"></div>
+          </div>
+        </section>
+        <div id="run-interface" hidden>
         <div class="arena-top"><span id="topic">心算</span><span id="gate-stage">GATE 01 / 12</span></div>
         <div class="gates">
           <button id="left" type="button" class="gate red" aria-keyshortcuts="ArrowLeft A"><span class="gate-label">A <span>左门</span></span><span class="formula" id="left-formula"></span></button>
@@ -28,10 +41,11 @@
         </div>
         <div id="marker" aria-hidden="true">50</div>
         <div id="toast" role="status" hidden></div>
-          <button id="start" class="primary" type="button">开始挑战 <span aria-hidden="true">→</span></button>
+        <button id="start" class="primary" type="button" hidden>再挑战一次</button>
         <div class="controls"><span><kbd>A</kbd> / <kbd>←</kbd> 左</span><span>点击门也可选边</span><span>右 <kbd>→</kbd> / <kbd>D</kbd></span></div>
+        </div>
       </section>
-      <aside class="dashboard" aria-label="比赛面板">
+      <aside class="dashboard" aria-label="比赛面板" hidden>
         <section class="hud">
           <div class="label">剩余人数</div>
           <div class="crowd"><strong id="population">50</strong><span>人</span></div>
@@ -57,7 +71,10 @@
       <h2 id="dialog-title"></h2>
       <p id="dialog-copy" class="muted"></p>
       <ol id="review"></ol>
-      <button id="dialog-action" class="primary" type="button"></button>
+      <div class="dialog-actions">
+        <button id="dialog-action" class="primary" type="button"></button>
+        <button id="dialog-back" class="quiet" type="button" hidden>返回标题</button>
+      </div>
     </div>
   </dialog>
 </body>
